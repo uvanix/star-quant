@@ -1,0 +1,28 @@
+spring:
+  application:
+    name: @project.artifactId@
+  profiles:
+    active: @profile.active@
+  jackson:
+    date-format: "yyyy-MM-dd HH:mm:ss"
+  lifecycle:
+    timeout-per-shutdown-phase: 20s
+server:
+  port: ${httPort:8080}
+  shutdown: graceful
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+  endpoint:
+    health:
+      show-details: always
+springdoc:
+  packages-to-scan: com.starquant
+  show-actuator: true
+logging:
+  level:
+    root: info
+  file:
+    path: logs/

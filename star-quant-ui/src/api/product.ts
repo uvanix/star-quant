@@ -1,0 +1,104 @@
+import request from '@/utils/request.ts'
+import type {RPage} from '@/types/global'
+import type {GatewayChannel} from '@/api/gateway.ts'
+
+export interface Product {
+  productId: string,
+  productName: string,
+  exchange: string,
+  productClass: string,
+  gatewayChannel: string,
+
+  priceTick: number,
+  volumeMultiple: number,
+  underlyingMultiple: number,
+  currency: string,
+  longMarginRatio: number,
+  shortMarginRatio: number,
+  minNotional: number,
+
+  commissionRatioByMoney: number,
+  commissionRatioByVolume: number,
+  commissionCloseTodayRatioByMoney: number,
+  commissionCloseTodayRatioByVolume: number,
+
+  maxMarketOrderVolume: number,
+  minMarketOrderVolume: number,
+  maxLimitOrderVolume: number,
+  minLimitOrderVolume: number,
+
+  primarySymbol: string | null,
+  secondarySymbol: string | null,
+  dayTime: string[] | null,
+  nightTime: string[] | null,
+}
+
+export interface ProductQueryParams {
+  keyword: string | null
+  gatewayChannel: string | null
+  exchange: string | null
+  productClass: string | null
+  page: number | 1
+  pageSize: number | 10
+}
+
+export interface Contract {
+  name: string,
+  quoteSymbol: string,
+  tradingSymbol: string,
+  productName: string
+  productClass: string,
+  exchange: string,
+  currency: string,
+  type: string,
+  trading: boolean,
+  priceTick: number,
+  volumeMultiple: number,
+  underlyingMultiple: number,
+  underlyingSymbol: string,
+  strikePrice: number,
+  optionsType: string,
+  openDate: string,
+  lastTradeDate: string,
+  maxMarketOrderVolume: number,
+  minMarketOrderVolume: number,
+  maxLimitOrderVolume: number,
+  minLimitOrderVolume: number,
+  longMarginRatio: number,
+  shortMarginRatio: number,
+  commissionRatioByMoney: number,
+  commissionRatioByVolume: number,
+  commissionCloseTodayRatioByMoney: number,
+  commissionCloseTodayRatioByVolume: number,
+  gatewayChannel: string,
+  gatewayId: string,
+  unifiedSymbol: string
+}
+
+export interface ContractQueryParams {
+  keyword: string | null
+  productId: string | null
+  gatewayChannel: string | null
+  exchange: string | null
+  productClass: string | null
+  page: number | 1
+  pageSize: number | 10
+}
+
+const ProductAPI = {
+  list(params: ProductQueryParams) {
+    return request.get<any, RPage<Product>>('/product', {params})
+  },
+  save(product: Product) {
+    return request.post<any, Boolean, Product>('/product', product)
+  },
+  contracts(params: ContractQueryParams) {
+    return request.get<any, RPage<Contract>>('/product/contracts', {params})
+  },
+  contract(channel: GatewayChannel, symbol: string) {
+    const params = {channel: channel, symbol: symbol}
+    return request.get<any, Contract>('/product/contract', {params})
+  }
+}
+
+export default ProductAPI
