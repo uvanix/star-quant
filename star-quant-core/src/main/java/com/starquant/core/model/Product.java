@@ -21,10 +21,12 @@ public record Product(
     double shortMarginRatio,                            // 空头保证金率
     double minNotional,                                 // 最小名义价值
 
-    double commissionRatioByMoney,                      // 开平手续费率
-    double commissionRatioByVolume,                     // 开平手续费
-    double commissionCloseTodayRatioByMoney,            // 平今手续费率
-    double commissionCloseTodayRatioByVolume,           // 平今手续费
+    double openRatioByMoney,                            // 开仓手续费率
+    double openRatioByVolume,                           // 开仓手续费
+    double closeRatioByMoney,                           // 平仓手续费率
+    double closeRatioByVolume,                          // 平仓手续费
+    double closeTodayRatioByMoney,                      // 平今手续费率
+    double closeTodayRatioByVolume,                     // 平今手续费
 
     double maxMarketOrderVolume,                        // 市价单最大下单量
     double minMarketOrderVolume,                        // 限价单最小下单量
@@ -53,16 +55,17 @@ public record Product(
     }
 
     public double openCommission(int volume, double price) {
-        return volume * commissionRatioByVolume
-            + volume * price * volumeMultiple * commissionRatioByMoney;
+        return volume * openRatioByVolume
+            + volume * price * volumeMultiple * openRatioByMoney;
     }
 
     public double closeCommission(int volume, double price, boolean closeToday) {
         if (closeToday) {
-            return volume * commissionCloseTodayRatioByVolume
-                + volume * price * volumeMultiple * commissionCloseTodayRatioByMoney;
+            return volume * closeTodayRatioByVolume
+                + volume * price * volumeMultiple * closeTodayRatioByMoney;
         }
-        return openCommission(volume, price);
+        return volume * closeRatioByVolume
+            + volume * price * volumeMultiple * closeRatioByMoney;
     }
 
     public double profit(int openVolume, double openPrice,

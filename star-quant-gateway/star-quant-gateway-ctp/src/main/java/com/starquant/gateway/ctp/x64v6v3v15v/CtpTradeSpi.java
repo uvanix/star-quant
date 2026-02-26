@@ -21,6 +21,7 @@ import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -44,11 +45,13 @@ public class CtpTradeSpi extends CThostFtdcTraderSpi {
     private int frontId = 0; // 前置机编号
     private int sessionId = 0; // 会话编号
     private LocalDate tradingDay;
+    private final Queue<String> commissionQueue = new LinkedBlockingQueue<>();
     private final Map<String, Contract> contractMap = new ConcurrentHashMap<>();
     private final Map<Contract, List<Position>> positionLongCacheMap = new HashMap<>();
     private final Map<Contract, List<Position>> positionShortCacheMap = new HashMap<>();
     private Timer accountTimer;
     private Timer positionTimer;
+    private Timer commissionTimer;
 
     public CtpTradeSpi(CtpGatewayAdapter gateway) {
         this.gateway = gateway;
@@ -365,13 +368,8 @@ public class CtpTradeSpi extends CThostFtdcTraderSpi {
                 .minMarketOrderVolume(pProduct.getMinMarketOrderVolume())
                 .maxLimitOrderVolume(pProduct.getMaxLimitOrderVolume())
                 .minLimitOrderVolume(pProduct.getMinLimitOrderVolume());
-            CtpFuturesProduct.of(productId).ifPresent(p ->
-                product.longMarginRatio(p.longMarginRatio)
-                    .shortMarginRatio(p.shortMarginRatio)
-                    .dayTime(p.dayTime)
-                    .nightTime(p.nightTime)
-            );
-            ProductProvider.build(product.build());
+            CtpFuturesProduct.of(productId).ifPresent(p -> product.dayTime(p.dayTime).nightTime(p.nightTime));
+            ProductProvider.save(product.build());
             dataLoaded.incrementAndGet();
             if (bIsLast) {
                 int loaded = dataLoaded.getAndSet(0);
@@ -436,14 +434,19 @@ public class CtpTradeSpi extends CThostFtdcTraderSpi {
                 .gatewayId(gatewayId);
             ProductProvider.getOptional(gateway.channel(), productId).ifPresent(p -> {
                 builder.productName(p.productName());
-                builder.commissionRatioByMoney(p.commissionRatioByMoney())
-                    .commissionRatioByVolume(p.commissionRatioByVolume())
-                    .commissionCloseTodayRatioByMoney(p.commissionCloseTodayRatioByMoney())
-                    .commissionCloseTodayRatioByVolume(p.commissionCloseTodayRatioByVolume());
+                builder.openRatioByMoney(p.openRatioByMoney())
+                    .openRatioByVolume(p.openRatioByVolume())
+                    .closeRatioByMoney(p.closeRatioByMoney())
+                    .closeRatioByVolume(p.closeRatioByVolume())
+                    .closeTodayRatioByMoney(p.closeTodayRatioByMoney())
+                    .closeTodayRatioByVolume(p.closeTodayRatioByVolume());
             });
             Contract contract = builder.build();
             contractMap.put(symbol, contract);
             ContractManager.add(contract);
+            if (ProductClass.FUTURES == productClass) {
+                commissionQueue.add(symbol);
+            }
             int loaded = dataLoaded.incrementAndGet();
             if (loaded % 1000 == 0) {
                 log.info("{} 合约信息获取中... 第{}条", logInfo, loaded);
@@ -459,6 +462,54 @@ public class CtpTradeSpi extends CThostFtdcTraderSpi {
         }
     }
 
+    public void queryCommission(String symbol) {
+        try {
+            if (Objects.isNull(symbol)) {
+                return;
+            }
+            CThostFtdcQryInstrumentCommissionRateField commissionRateField = new CThostFtdcQryInstrumentCommissionRateField();
+            commissionRateField.setBrokerID(settings.getBrokerId());
+            commissionRateField.setInvestorID(settings.getUserId());
+            commissionRateField.setInstrumentID(symbol);
+            int nReqId = reqId.incrementAndGet();
+            int ret = cThostFtdcTraderApi.ReqQryInstrumentCommissionRate(commissionRateField, nReqId);
+            log.debug("{} 开始查询 {} 手续费 {} 状态 {}", logInfo, symbol, nReqId, ret);
+            if (ret != 0) {
+                commissionQueue.add(symbol);
+            }
+        } catch (Throwable t) {
+            log.error("{} 查询手续费异常", logInfo, t);
+        }
+    }
+
+    @Override
+    public void OnRspQryInstrumentCommissionRate(CThostFtdcInstrumentCommissionRateField pInstrumentCommissionRate, CThostFtdcRspInfoField pRspInfo, int nRequestID, boolean bIsLast) {
+        try {
+            if (pInstrumentCommissionRate == null) {
+                return;
+            }
+            String symbol = pInstrumentCommissionRate.getInstrumentID();
+            double openRatioByMoney = pInstrumentCommissionRate.getOpenRatioByMoney();
+            double openRatioByVolume = pInstrumentCommissionRate.getOpenRatioByVolume();
+            double closeRatioByMoney = pInstrumentCommissionRate.getCloseRatioByMoney();
+            double closeRatioByVolume = pInstrumentCommissionRate.getCloseRatioByVolume();
+            double closeTodayRatioByMoney = pInstrumentCommissionRate.getCloseTodayRatioByMoney();
+            double closeTodayRatioByVolume = pInstrumentCommissionRate.getCloseTodayRatioByVolume();
+            ProductProvider.getOptional(gateway.channel(), symbol).ifPresent(p ->
+                ProductProvider.save(
+                    p.toBuilder().openRatioByMoney(openRatioByMoney)
+                        .openRatioByVolume(openRatioByVolume)
+                        .closeRatioByMoney(closeRatioByMoney)
+                        .closeRatioByVolume(closeRatioByVolume)
+                        .closeTodayRatioByMoney(closeTodayRatioByMoney)
+                        .closeTodayRatioByVolume(closeTodayRatioByVolume)
+                        .build()
+                ));
+        } catch (Throwable t) {
+            log.error("{} {} 处理查询手续费回报异常", logInfo, nRequestID, t);
+        }
+    }
+
     private void stopQuery() {
         if (Objects.nonNull(accountTimer)) {
             accountTimer.cancel();
@@ -468,11 +519,15 @@ public class CtpTradeSpi extends CThostFtdcTraderSpi {
             positionTimer.cancel();
             positionTimer = null;
         }
+        if (Objects.nonNull(commissionTimer)) {
+            commissionTimer.cancel();
+            commissionTimer = null;
+        }
     }
 
     private void startIntervalQuery() {
-        if (accountTimer != null || positionTimer != null) {
-            log.error("{} 定时查询账户和持仓线程已存在, 首先终止", logInfo);
+        if (accountTimer != null || positionTimer != null || commissionTimer != null) {
+            log.error("{} 定时查询账户和持仓及手续费线程已存在, 首先终止", logInfo);
             stopQuery();
         }
         accountTimer = new Timer("ctp-account-query", true);
@@ -506,6 +561,27 @@ public class CtpTradeSpi extends CThostFtdcTraderSpi {
                 queryPosition();
             }
         }, 1250L, 1250L);
+        commissionTimer = new Timer("ctp-commission-query", true);
+        commissionTimer.scheduleAtFixedRate(new TimerTask() {
+            @Override
+            public void run() {
+                if (cThostFtdcTraderApi == null) {
+                    log.error("{} API实例不存在, 退出定时查询持仓", logInfo);
+                    return;
+                }
+                if (!loginStatus) {
+                    log.warn("{} 尚未登陆, 跳过查询持仓", logInfo);
+                    return;
+                }
+                String symbol = commissionQueue.poll();
+                if (Objects.nonNull(symbol)) {
+                    queryCommission(symbol);
+                } else {
+                    log.warn("{} 合约手续费查询结束, 清理定时任务", logInfo);
+                    commissionTimer.cancel();
+                }
+            }
+        }, 0, 500L);
     }
 
     public void queryAccount() {

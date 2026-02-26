@@ -234,8 +234,6 @@ public class BinanceSpotTradeGatewayAdapter extends BinanceGatewayAbstract imple
                 .volumeMultiple(1)
                 .underlyingMultiple(Double.NaN)
                 .currency(node.path("quoteAsset").asText())
-                .longMarginRatio(1)
-                .shortMarginRatio(1)
                 .dayTime(TradeDuration.ALL_TIME)
                 .nightTime(TradeDuration.ALL_TIME);
             for (JsonNode filter : node.path("filters")) {
@@ -257,7 +255,7 @@ public class BinanceSpotTradeGatewayAdapter extends BinanceGatewayAbstract imple
                 }
             }
             Product product = builder.build();
-            ProductProvider.build(product);
+            ProductProvider.save(product);
             Contract contract = Contract.builder()
                 .name(symbol)
                 .quoteSymbol(symbol)
@@ -278,8 +276,9 @@ public class BinanceSpotTradeGatewayAdapter extends BinanceGatewayAbstract imple
                 .minMarketOrderVolume(product.minMarketOrderVolume())
                 .maxLimitOrderVolume(product.maxLimitOrderVolume())
                 .minLimitOrderVolume(product.minLimitOrderVolume())
-                .longMarginRatio(product.longMarginRatio())
-                .shortMarginRatio(product.shortMarginRatio())
+                .longMarginRatio(1)
+                .shortMarginRatio(1)
+                .minNotional(product.minNotional())
                 .gatewayChannel(channel())
                 .gatewayId(gatewayId)
                 .build();

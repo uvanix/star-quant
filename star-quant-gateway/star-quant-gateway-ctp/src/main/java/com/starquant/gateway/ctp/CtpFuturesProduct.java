@@ -124,8 +124,6 @@ public enum CtpFuturesProduct {
     public final Exchange exchange;
     public final List<TradeDuration> dayTime;
     public final List<TradeDuration> nightTime;
-    public final double longMarginRatio = 0.05D;
-    public final double shortMarginRatio = 0.05D;
 
     public static Optional<CtpFuturesProduct> of(String name) {
         for (CtpFuturesProduct value : values()) {

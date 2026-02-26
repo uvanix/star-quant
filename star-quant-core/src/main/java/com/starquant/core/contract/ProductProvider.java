@@ -20,13 +20,6 @@ public class ProductProvider {
         return productTable.values().stream();
     }
 
-    public void build(Product product) {
-        if (productTable.contains(product.gatewayChannel(), product.productId())) {
-            return;
-        }
-        save(product);
-    }
-
     public void save(Product product) {
         productTable.put(product.gatewayChannel(), product.productId(), product);
     }

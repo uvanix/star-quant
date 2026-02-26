@@ -36,10 +36,13 @@ public record Contract(
 
     double longMarginRatio,                            // 多头保证金率
     double shortMarginRatio,                           // 空头保证金率
-    double commissionRatioByMoney,                     // 手续费率(开/平)
-    double commissionRatioByVolume,                    // 手续费率(开/平)
-    double commissionCloseTodayRatioByMoney,           // 平今手续费率
-    double commissionCloseTodayRatioByVolume,          // 平今手续费率(开/平)
+    double minNotional,                                // 最小名义价值
+    double openRatioByMoney,                           // 开仓手续费率
+    double openRatioByVolume,                          // 开仓手续费
+    double closeRatioByMoney,                          // 平仓手续费率
+    double closeRatioByVolume,                         // 平仓手续费
+    double closeTodayRatioByMoney,                     // 平今手续费率
+    double closeTodayRatioByVolume,                    // 平今手续费率
 
     GatewayChannel gatewayChannel,                     // 网关渠道
     String gatewayId                                   // 网关id

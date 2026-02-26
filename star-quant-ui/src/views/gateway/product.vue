@@ -47,14 +47,13 @@ const form = reactive<Product>({
   volumeMultiple: 0,
   underlyingMultiple: 0,
   currency: '',
-  longMarginRatio: 0,
-  shortMarginRatio: 0,
-  minNotional: 0,
 
-  commissionRatioByMoney: 0,
-  commissionRatioByVolume: 0,
-  commissionCloseTodayRatioByMoney: 0,
-  commissionCloseTodayRatioByVolume: 0,
+  openRatioByMoney: 0,
+  openRatioByVolume: 0,
+  closeRatioByMoney: 0,
+  closeRatioByVolume: 0,
+  closeTodayRatioByMoney: 0,
+  closeTodayRatioByVolume: 0,
 
   maxMarketOrderVolume: 0,
   minMarketOrderVolume: 0,
@@ -175,22 +174,22 @@ loadTable()
         </el-table-column>
         <el-table-column label="数量乘数" prop="volumeMultiple">
         </el-table-column>
-        <el-table-column label="保证金率">
+        <el-table-column label="开仓手续费">
           <template #default="{ row }">
-            多:{{ row.longMarginRatio }}
-            <br />空:{{ row.shortMarginRatio }}
+            金额:{{ row.openRatioByVolume }}
+            <br />费率:{{ row.openRatioByMoney }}
           </template>
         </el-table-column>
-        <el-table-column label="开平手续费">
+        <el-table-column label="平仓手续费">
           <template #default="{ row }">
-            金额:{{ row.commissionRatioByVolume }}
-            <br />费率:{{ row.commissionRatioByMoney }}
+            金额:{{ row.closeRatioByVolume }}
+            <br />费率:{{ row.closeRatioByMoney }}
           </template>
         </el-table-column>
         <el-table-column label="平今手续费">
           <template #default="{ row }">
-            金额:{{ row.commissionCloseTodayRatioByVolume }}
-            <br />费率:{{ row.commissionCloseTodayRatioByMoney }}
+            金额:{{ row.closeTodayRatioByVolume }}
+            <br />费率:{{ row.closeTodayRatioByMoney }}
           </template>
         </el-table-column>
         <el-table-column label="下单数量限制">
@@ -241,27 +240,24 @@ loadTable()
     destroy-on-close
   >
     <el-form ref="formRef" :model="form" label-width="auto">
-      <el-form-item label="多头保证金率" prop="longMarginRatio" required>
-        <el-input-number v-model="form.longMarginRatio" controls-position="right" :precision="2" :min="0"
-                         :max="1"></el-input-number>
+      <el-form-item label="开仓手续费率" prop="openRatioByMoney" required>
+        <el-input-number v-model="form.openRatioByMoney" controls-position="right" :precision="9"></el-input-number>
       </el-form-item>
-      <el-form-item label="空头保证金率" prop="shortMarginRatio" required>
-        <el-input-number v-model="form.shortMarginRatio" controls-position="right" :precision="2" :min="0"
-                         :max="1"></el-input-number>
+      <el-form-item label="开仓手续费" prop="openRatioByVolume" required>
+        <el-input-number v-model="form.openRatioByVolume" controls-position="right"></el-input-number>
       </el-form-item>
-      <el-form-item label="开平手续费率" prop="commissionRatioByMoney" required>
-        <el-input-number v-model="form.commissionRatioByMoney" controls-position="right"
+      <el-form-item label="平仓手续费率" prop="closeRatioByMoney" required>
+        <el-input-number v-model="form.closeRatioByMoney" controls-position="right" :precision="9"></el-input-number>
+      </el-form-item>
+      <el-form-item label="平仓手续费" prop="closeRatioByVolume" required>
+        <el-input-number v-model="form.closeRatioByVolume" controls-position="right"></el-input-number>
+      </el-form-item>
+      <el-form-item label="平今手续费率" prop="closeTodayRatioByMoney" required>
+        <el-input-number v-model="form.closeTodayRatioByMoney" controls-position="right"
                          :precision="9"></el-input-number>
       </el-form-item>
-      <el-form-item label="开平手续费" prop="commissionRatioByVolume" required>
-        <el-input-number v-model="form.commissionRatioByVolume" controls-position="right"></el-input-number>
-      </el-form-item>
-      <el-form-item label="平今手续费率" prop="commissionCloseTodayRatioByMoney" required>
-        <el-input-number v-model="form.commissionCloseTodayRatioByMoney" controls-position="right"
-                         :precision="9"></el-input-number>
-      </el-form-item>
-      <el-form-item label="平今手续费" prop="commissionCloseTodayRatioByVolume" required>
-        <el-input-number v-model="form.commissionCloseTodayRatioByVolume" controls-position="right"></el-input-number>
+      <el-form-item label="平今手续费" prop="closeTodayRatioByVolume" required>
+        <el-input-number v-model="form.closeTodayRatioByVolume" controls-position="right"></el-input-number>
       </el-form-item>
     </el-form>
     <template #footer>

@@ -253,8 +253,6 @@ public class BinanceFuturesTradeGatewayAdapter extends BinanceGatewayAbstract im
                 .volumeMultiple(1)
                 .underlyingMultiple(Double.NaN)
                 .currency(node.path("quoteAsset").asText())
-                .longMarginRatio(1)
-                .shortMarginRatio(1)
                 .dayTime(TradeDuration.ALL_TIME)
                 .nightTime(TradeDuration.ALL_TIME);
             for (JsonNode filter : node.path("filters")) {
@@ -276,7 +274,7 @@ public class BinanceFuturesTradeGatewayAdapter extends BinanceGatewayAbstract im
                 }
             }
             Product product = builder.build();
-            ProductProvider.build(product);
+            ProductProvider.save(product);
             long onboardDate = node.path("onboardDate").asLong();
             LocalDate openDate = Instant.ofEpochMilli(onboardDate).atZone(ZoneId.systemDefault()).toLocalDate();
             long deliveryDate = node.path("deliveryDate").asLong();
@@ -301,8 +299,9 @@ public class BinanceFuturesTradeGatewayAdapter extends BinanceGatewayAbstract im
                 .minMarketOrderVolume(product.minMarketOrderVolume())
                 .maxLimitOrderVolume(product.maxLimitOrderVolume())
                 .minLimitOrderVolume(product.minLimitOrderVolume())
-                .longMarginRatio(product.longMarginRatio())
-                .shortMarginRatio(product.shortMarginRatio())
+                .longMarginRatio(1)
+                .shortMarginRatio(1)
+                .minNotional(product.minNotional())
                 .gatewayChannel(channel())
                 .gatewayId(gatewayId)
                 .build();

@@ -1,10 +1,11 @@
 package com.starquant.core.strategy;
 
 import com.starquant.core.IAccount;
+import com.starquant.core.IContract;
 import com.starquant.core.TickAware;
 import com.starquant.core.TransactionAware;
 import com.starquant.core.constant.Direction;
-import com.starquant.core.contract.ProductProvider;
+import com.starquant.core.contract.ContractManager;
 import com.starquant.core.model.*;
 import com.starquant.core.strategy.model.StrategyStat;
 import org.slf4j.Logger;
@@ -155,17 +156,19 @@ public class StrategyAccount implements IAccount, TickAware, TransactionAware {
     @Override
     public Order submitOrder(Order order) {
         if (order.isOpen()) {
-            Product product = ProductProvider.get(order.gatewayChannel(), order.tradingSymbol());
+            Contract contract = ContractManager.get(order.tradingSymbol(), order.gatewayChannel())
+                .map(IContract::contract)
+                .orElseThrow(() -> new NoSuchElementException("未找到合约" + order.unifiedSymbol()));
             double margin = switch (order.direction()) {
-                case D_Buy -> product.longMarginRatio();
-                case D_Sell -> product.shortMarginRatio();
+                case D_Buy -> contract.longMarginRatio();
+                case D_Sell -> contract.shortMarginRatio();
                 default -> throw new IllegalStateException("开仓方向不合法");
             };
-            double cost = order.price() * order.volume() * product.volumeMultiple() * margin;
+            double cost = order.price() * order.volume() * contract.volumeMultiple() * margin;
             double available = available();
             log.info("{} 模组账户开仓 合约 {} 方向 {} 开仓成本 {} 可用资金 {} 下单价 {} 数量 {} 合约乘数 {} 保证金比例 {}",
                 order.orderId(), order.unifiedSymbol(), order.direction(), cost, available,
-                order.price(), order.volume(), product.volumeMultiple(), margin);
+                order.price(), order.volume(), contract.volumeMultiple(), margin);
             if (available < cost) {
                 throw new IllegalStateException("可用资金不足无法开仓");
             }
