@@ -12,6 +12,7 @@ public record Contract(
     String name,                                       // 合约名称
     String quoteSymbol,                                // 行情合约代码
     String tradingSymbol,                              // 交易合约代码
+    String productId,                                  // 产品ID
     String productName,                                // 产品名称
     ProductClass productClass,                         // 产品类型
     Exchange exchange,                                 // 交易所

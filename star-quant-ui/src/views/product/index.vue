@@ -3,6 +3,8 @@
 import ProductAPI, {type Product, type ProductQueryParams} from '@/api/product.ts'
 import {reactive, ref} from 'vue'
 import DictAPI from '@/api/dict.ts'
+import {GatewayChannel} from '@/api/gateway.ts'
+import ProductContract from '@/views/product/contract.vue'
 
 const GatewayChannelList = ref<OptionType[]>([])
 const ExchangeList = ref<OptionType[]>([])
@@ -33,7 +35,7 @@ const query = reactive<ProductQueryParams>({
   exchange: null,
   productClass: null,
   page: 1,
-  pageSize: 10
+  pageSize: 100
 })
 
 const form = reactive<Product>({
@@ -66,15 +68,17 @@ const form = reactive<Product>({
   nightTime: []
 })
 
-const visible = ref(false)
 const loading = ref(false)
-const tableData = ref<Product[]>([])
+const productVisible = ref(false)
+const productTable = ref<Product[]>([])
 const total = ref(0)
+const contractVisible = ref(false)
+const selectedProduct = ref<Product>()
 
 async function loadTable() {
   loading.value = true
   ProductAPI.list(query).then(res => {
-    tableData.value = res.content
+    productTable.value = res.content
     total.value = res.total
   }).finally(() => {
     loading.value = false
@@ -107,11 +111,11 @@ function onSizeChange(size: number) {
 
 function onEdit(row: Product) {
   Object.assign(form, row)
-  visible.value = true
+  productVisible.value = true
 }
 
 function onClose() {
-  visible.value = false
+  productVisible.value = false
 }
 
 async function onSave() {
@@ -122,6 +126,11 @@ async function onSave() {
   }).finally(() => {
     loading.value = false
   })
+}
+
+function onContract(row: Product) {
+  selectedProduct.value = row
+  contractVisible.value = true
 }
 
 loadQueryData()
@@ -157,7 +166,7 @@ loadTable()
     </el-form>
 
     <div class="table-wrapper">
-      <el-table :data="tableData" v-loading="loading" height="100%" border>
+      <el-table :data="productTable" v-loading="loading" height="100%" border>
         <el-table-column label="序号" type="index">
         </el-table-column>
         <el-table-column label="编码" prop="productId" sortable>
@@ -169,6 +178,8 @@ loadTable()
         <el-table-column label="交易所" prop="exchange" sortable>
         </el-table-column>
         <el-table-column label="类型" prop="productClass" sortable>
+        </el-table-column>
+        <el-table-column label="币种" prop="currency">
         </el-table-column>
         <el-table-column label="最小变动价位" prop="priceTick">
         </el-table-column>
@@ -192,12 +203,6 @@ loadTable()
             <br />费率:{{ row.closeTodayRatioByMoney }}
           </template>
         </el-table-column>
-        <el-table-column label="下单数量限制">
-          <template #default="{ row }">
-            市价单:{{ row.minMarketOrderVolume }} ~ {{ row.maxMarketOrderVolume }}
-            <br />限价单:{{ row.minLimitOrderVolume }} ~ {{ row.maxLimitOrderVolume }}
-          </template>
-        </el-table-column>
         <el-table-column label="日盘交易时间">
           <template #default="{ row }">
           <span v-for="(t, i) in row.dayTime" :key="i" style="display: block">
@@ -214,6 +219,7 @@ loadTable()
         </el-table-column>
         <el-table-column label="操作" align="center" width="160px">
           <template #default="{ row }">
+            <el-button @click="onContract(row)" v-if="row.gatewayChannel === GatewayChannel.CTP">合约</el-button>
             <el-button @click="onEdit(row)">修改</el-button>
           </template>
         </el-table-column>
@@ -233,12 +239,7 @@ loadTable()
     />
   </div>
 
-  <el-dialog
-    :title="`修改[${form.productName}]保证金手续费`"
-    width="25%"
-    v-model="visible"
-    destroy-on-close
-  >
+  <el-dialog :title="`修改[${form.productName}]保证金手续费`" width="25%" v-model="productVisible" destroy-on-close>
     <el-form ref="formRef" :model="form" label-width="auto">
       <el-form-item label="开仓手续费率" prop="openRatioByMoney" required>
         <el-input-number v-model="form.openRatioByMoney" controls-position="right" :precision="9"></el-input-number>
@@ -266,6 +267,10 @@ loadTable()
         {{ loading ? '保存 ...' : '保存' }}
       </el-button>
     </template>
+  </el-dialog>
+
+  <el-dialog title="交易合约" width="88%" v-model="contractVisible" destroy-on-close>
+    <ProductContract v-if="contractVisible" :product="selectedProduct" />
   </el-dialog>
 </template>
 

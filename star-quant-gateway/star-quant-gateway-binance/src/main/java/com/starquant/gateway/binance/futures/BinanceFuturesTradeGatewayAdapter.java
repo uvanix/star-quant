@@ -274,7 +274,7 @@ public class BinanceFuturesTradeGatewayAdapter extends BinanceGatewayAbstract im
                 }
             }
             Product product = builder.build();
-            ProductProvider.save(product);
+            ProductProvider.add(product);
             long onboardDate = node.path("onboardDate").asLong();
             LocalDate openDate = Instant.ofEpochMilli(onboardDate).atZone(ZoneId.systemDefault()).toLocalDate();
             long deliveryDate = node.path("deliveryDate").asLong();

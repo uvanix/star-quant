@@ -1,7 +1,6 @@
 package com.starquant.core.strategy;
 
 import com.starquant.core.IAccount;
-import com.starquant.core.IContract;
 import com.starquant.core.TickAware;
 import com.starquant.core.TransactionAware;
 import com.starquant.core.constant.Direction;
@@ -156,9 +155,7 @@ public class StrategyAccount implements IAccount, TickAware, TransactionAware {
     @Override
     public Order submitOrder(Order order) {
         if (order.isOpen()) {
-            Contract contract = ContractManager.get(order.tradingSymbol(), order.gatewayChannel())
-                .map(IContract::contract)
-                .orElseThrow(() -> new NoSuchElementException("未找到合约" + order.unifiedSymbol()));
+            Contract contract = ContractManager.get(order.tradingSymbol(), order.gatewayChannel());
             double margin = switch (order.direction()) {
                 case D_Buy -> contract.longMarginRatio();
                 case D_Sell -> contract.shortMarginRatio();

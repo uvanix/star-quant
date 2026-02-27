@@ -369,7 +369,7 @@ public class CtpTradeSpi extends CThostFtdcTraderSpi {
                 .maxLimitOrderVolume(pProduct.getMaxLimitOrderVolume())
                 .minLimitOrderVolume(pProduct.getMinLimitOrderVolume());
             CtpFuturesProduct.of(productId).ifPresent(p -> product.dayTime(p.dayTime).nightTime(p.nightTime));
-            ProductProvider.save(product.build());
+            ProductProvider.add(product.build());
             dataLoaded.incrementAndGet();
             if (bIsLast) {
                 int loaded = dataLoaded.getAndSet(0);
@@ -411,6 +411,7 @@ public class CtpTradeSpi extends CThostFtdcTraderSpi {
                 .name(name)
                 .quoteSymbol(symbol)
                 .tradingSymbol(symbol)
+                .productId(productId)
                 .productClass(productClass)
                 .exchange(exchange)
                 .currency(Currency.CNY.name())
@@ -496,7 +497,7 @@ public class CtpTradeSpi extends CThostFtdcTraderSpi {
             double closeTodayRatioByMoney = pInstrumentCommissionRate.getCloseTodayRatioByMoney();
             double closeTodayRatioByVolume = pInstrumentCommissionRate.getCloseTodayRatioByVolume();
             ProductProvider.getOptional(gateway.channel(), symbol).ifPresent(p ->
-                ProductProvider.save(
+                ProductProvider.add(
                     p.toBuilder().openRatioByMoney(openRatioByMoney)
                         .openRatioByVolume(openRatioByVolume)
                         .closeRatioByMoney(closeRatioByMoney)

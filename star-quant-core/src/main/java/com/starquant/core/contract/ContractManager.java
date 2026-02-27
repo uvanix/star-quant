@@ -10,6 +10,7 @@ import lombok.extern.slf4j.Slf4j;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.NoSuchElementException;
 import java.util.Optional;
 import java.util.stream.Stream;
 
@@ -19,38 +20,39 @@ public class ContractManager {
 
     private final Map<String, IContract> contractMap = new HashMap<>(8192);
 
-    public void onTick(Tick tick) {
-        get(tick.unifiedSymbol()).ifPresent(c -> {
-            if (c instanceof TickAware tickAware) {
-                tickAware.onTick(tick);
-            }
-        });
+    public Stream<IContract> all() {
+        return contractMap.values().stream();
     }
 
     public void add(Contract contract) {
-        String unifiedSymbol = contract.unifiedSymbol();
-        if (contractMap.containsKey(unifiedSymbol)) {
-            return;
-        }
         IContract c = new GatewayContract(contract);
-        contractMap.put(unifiedSymbol, c);
+        contractMap.put(contract.unifiedSymbol(), c);
     }
 
-    public Optional<IContract> get(String unifiedSymbol) {
+    public Optional<IContract> getOptional(String unifiedSymbol) {
         return Optional.ofNullable(contractMap.get(unifiedSymbol));
     }
 
-    public Optional<IContract> get(String symbol, GatewayChannel channel) {
+    public Optional<IContract> getOptional(String symbol, GatewayChannel channel) {
         return all().filter(p -> p.gatewayChannel() == channel && p.symbol().equals(symbol)).findFirst();
     }
 
-    public Stream<IContract> all() {
-        return contractMap.values().stream();
+    public Contract get(String symbol, GatewayChannel channel) {
+        return all().filter(p -> p.gatewayChannel() == channel && p.symbol().equals(symbol)).findFirst()
+            .map(IContract::contract).orElseThrow(() -> new NoSuchElementException("未找到合约" + symbol + "@" + channel));
     }
 
     public void loadContractGroup(GatewayChannel gatewayChannel) {
         // 聚合期货合约
 
         // 聚合期权合约
+    }
+
+    public void onTick(Tick tick) {
+        getOptional(tick.unifiedSymbol()).ifPresent(c -> {
+            if (c instanceof TickAware tickAware) {
+                tickAware.onTick(tick);
+            }
+        });
     }
 }

@@ -33,6 +33,10 @@ public interface IContract {
         return contract().productClass();
     }
 
+    default String productId() {
+        return contract().productId();
+    }
+
     default String unifiedSymbol() {
         return contract().unifiedSymbol();
     }

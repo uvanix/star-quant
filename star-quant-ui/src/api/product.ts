@@ -45,6 +45,7 @@ export interface Contract {
   name: string,
   quoteSymbol: string,
   tradingSymbol: string,
+  productId: string,
   productName: string
   productClass: string,
   exchange: string,

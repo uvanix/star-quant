@@ -382,7 +382,7 @@ public class CtpMarketSpi extends CThostFtdcMdSpi {
                     pDepthMarketData.getAskVolume4(),
                     pDepthMarketData.getAskVolume5()
                 ));
-            ContractManager.get(symbol, gateway.channel()).ifPresent(p -> {
+            ContractManager.getOptional(symbol, gateway.channel()).ifPresent(p -> {
                 Contract contract = p.contract();
                 builder.quoteSymbol(contract.quoteSymbol())
                     .exchange(contract.exchange())

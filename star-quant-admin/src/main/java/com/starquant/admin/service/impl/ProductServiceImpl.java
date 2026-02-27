@@ -73,7 +73,7 @@ public class ProductServiceImpl implements ProductService {
     public boolean save(Product product) {
         if (StringUtils.hasText(product.productId())) {
             repository.save(convertTo(product));
-            ProductProvider.save(product);
+            ProductProvider.add(product);
             return true;
         }
         return false;
@@ -93,7 +93,7 @@ public class ProductServiceImpl implements ProductService {
                 f = contract.productClass().equals(params.productClass());
             }
             if (f && Objects.nonNull(params.productId())) {
-                f = contract.underlyingSymbol().equalsIgnoreCase(params.productId());
+                f = contract.productId().equals(params.productId());
             }
             if (f && Objects.nonNull(params.keyword())) {
                 String key = params.keyword().toLowerCase();
@@ -109,14 +109,14 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     public Contract contract(GatewayChannel channel, String symbol) {
-        return ContractManager.get(symbol, channel).map(IContract::contract).orElse(null);
+        return ContractManager.get(symbol, channel);
     }
 
     @PostConstruct
     public void loadProduct() {
         List<ProductEntity> list = repository.findAll();
         for (ProductEntity product : list) {
-            ProductProvider.save(convertTo(product));
+            ProductProvider.add(convertTo(product));
         }
         log.info("加载自定义产品信息数量: {}", list.size());
     }

@@ -20,7 +20,7 @@ public class ProductProvider {
         return productTable.values().stream();
     }
 
-    public void save(Product product) {
+    public void add(Product product) {
         productTable.put(product.gatewayChannel(), product.productId(), product);
     }
 
@@ -29,7 +29,8 @@ public class ProductProvider {
     }
 
     public Product get(GatewayChannel gatewayChannel, String productId) {
-        return getOptional(gatewayChannel, productId).orElseThrow(() -> new NoSuchElementException("未找到产品信息"));
+        return getOptional(gatewayChannel, productId)
+            .orElseThrow(() -> new NoSuchElementException("未找到产品信息" + gatewayChannel + "-" + productId));
     }
 
     public double commission(GatewayChannel gatewayChannel, String productId, boolean closeToday,

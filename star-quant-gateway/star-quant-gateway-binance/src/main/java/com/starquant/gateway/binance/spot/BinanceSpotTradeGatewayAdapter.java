@@ -255,7 +255,7 @@ public class BinanceSpotTradeGatewayAdapter extends BinanceGatewayAbstract imple
                 }
             }
             Product product = builder.build();
-            ProductProvider.save(product);
+            ProductProvider.add(product);
             Contract contract = Contract.builder()
                 .name(symbol)
                 .quoteSymbol(symbol)
