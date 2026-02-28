@@ -62,10 +62,13 @@ const form = reactive<Product>({
   maxLimitOrderVolume: 0,
   minLimitOrderVolume: 0,
 
+  dayTimeStart: null,
+  dayTimeEnd: null,
+  nightTimeStart: null,
+  nightTimeEnd: null,
+
   primarySymbol: null,
-  secondarySymbol: null,
-  dayTime: [],
-  nightTime: []
+  secondarySymbol: null
 })
 
 const loading = ref(false)
@@ -205,16 +208,12 @@ loadTable()
         </el-table-column>
         <el-table-column label="日盘交易时间">
           <template #default="{ row }">
-          <span v-for="(t, i) in row.dayTime" :key="i" style="display: block">
-            {{ t }}
-          </span>
+            <span>{{ row.dayTimeStart }} ~ {{ row.dayTimeEnd }}</span>
           </template>
         </el-table-column>
         <el-table-column label="夜盘交易时间">
           <template #default="{ row }">
-          <span v-for="(t, i) in row.nightTime" :key="i" style="display: block">
-            {{ t }}
-          </span>
+            <span>{{ row.nightTimeStart }} ~ {{ row.nightTimeEnd }}</span>
           </template>
         </el-table-column>
         <el-table-column label="操作" align="center" width="160px">

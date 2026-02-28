@@ -16,7 +16,7 @@ public class IndexContract implements CompositeContract {
 
     public IndexContract(List<IContract> memberContracts) {
         this.memberContracts = memberContracts;
-        this.contract = buildContract(ContractType.INDEX, memberContracts.getFirst(), false);
+        this.contract = buildContract(ContractType.INDEX, memberContracts.getFirst().contract(), false);
     }
 
     @Override

@@ -11,7 +11,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.starquant.core.constant.Currency;
 import com.starquant.core.constant.*;
 import com.starquant.core.contract.ContractManager;
-import com.starquant.core.contract.ProductProvider;
+import com.starquant.core.contract.ProductManager;
 import com.starquant.core.gateway.TradeGateway;
 import com.starquant.core.model.*;
 import com.starquant.gateway.binance.BinanceGatewayAbstract;
@@ -253,8 +253,10 @@ public class BinanceFuturesTradeGatewayAdapter extends BinanceGatewayAbstract im
                 .volumeMultiple(1)
                 .underlyingMultiple(Double.NaN)
                 .currency(node.path("quoteAsset").asText())
-                .dayTime(TradeDuration.ALL_TIME)
-                .nightTime(TradeDuration.ALL_TIME);
+                .dayTimeStart(TradeDuration.T_ALL.start)
+                .dayTimeEnd(TradeDuration.T_ALL.end)
+                .nightTimeStart(TradeDuration.T_ALL.start)
+                .nightTimeEnd(TradeDuration.T_ALL.end);
             for (JsonNode filter : node.path("filters")) {
                 String filterType = filter.path("filterType").asText();
                 if ("PRICE_FILTER".equals(filterType)) {
@@ -274,7 +276,7 @@ public class BinanceFuturesTradeGatewayAdapter extends BinanceGatewayAbstract im
                 }
             }
             Product product = builder.build();
-            ProductProvider.add(product);
+            ProductManager.add(product);
             long onboardDate = node.path("onboardDate").asLong();
             LocalDate openDate = Instant.ofEpochMilli(onboardDate).atZone(ZoneId.systemDefault()).toLocalDate();
             long deliveryDate = node.path("deliveryDate").asLong();

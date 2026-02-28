@@ -10,7 +10,7 @@ import com.starquant.admin.service.dto.RPage;
 import com.starquant.core.IContract;
 import com.starquant.core.constant.GatewayChannel;
 import com.starquant.core.contract.ContractManager;
-import com.starquant.core.contract.ProductProvider;
+import com.starquant.core.contract.ProductManager;
 import com.starquant.core.model.Contract;
 import com.starquant.core.model.Product;
 import jakarta.annotation.PostConstruct;
@@ -65,7 +65,7 @@ public class ProductServiceImpl implements ProductService {
             }
             return f;
         };
-        List<Product> list = ProductProvider.all().filter(filter).sorted().toList();
+        List<Product> list = ProductManager.all().filter(filter).sorted().toList();
         return RPage.paginate(list, params.page(), params.pageSize());
     }
 
@@ -73,7 +73,7 @@ public class ProductServiceImpl implements ProductService {
     public boolean save(Product product) {
         if (StringUtils.hasText(product.productId())) {
             repository.save(convertTo(product));
-            ProductProvider.add(product);
+            ProductManager.add(product);
             return true;
         }
         return false;
@@ -116,7 +116,7 @@ public class ProductServiceImpl implements ProductService {
     public void loadProduct() {
         List<ProductEntity> list = repository.findAll();
         for (ProductEntity product : list) {
-            ProductProvider.add(convertTo(product));
+            ProductManager.add(convertTo(product));
         }
         log.info("加载自定义产品信息数量: {}", list.size());
     }

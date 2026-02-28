@@ -16,7 +16,7 @@ public class OptionChainContract implements CompositeContract {
 
     public OptionChainContract(List<IContract> memberContracts) {
         this.memberContracts = memberContracts;
-        this.contract = buildContract(ContractType.OPTION_CHAIN, memberContracts.getFirst(), false);
+        this.contract = buildContract(ContractType.OPTION_CHAIN, memberContracts.getFirst().contract(), false);
     }
 
     @Override

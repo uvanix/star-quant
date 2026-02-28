@@ -26,10 +26,13 @@ export interface Product {
   maxLimitOrderVolume: number,
   minLimitOrderVolume: number,
 
+  dayTimeStart: string | null,
+  dayTimeEnd: string | null,
+  nightTimeStart: string | null,
+  nightTimeEnd: string | null,
+
   primarySymbol: string | null,
   secondarySymbol: string | null,
-  dayTime: string[] | null,
-  nightTime: string[] | null,
 }
 
 export interface ProductQueryParams {

@@ -3,7 +3,7 @@ package com.starquant.core.model;
 import com.starquant.core.constant.*;
 import lombok.Builder;
 
-import java.util.List;
+import java.time.LocalTime;
 
 @Builder(toBuilder = true)
 public record Product(
@@ -33,10 +33,10 @@ public record Product(
     double maxLimitOrderVolume,                         // 限价单最大下单量
     double minLimitOrderVolume,                         // 限价单最小下单量
 
-    String primarySymbol,                               // 主力合约代码
-    String secondarySymbol,                             // 次主力合约代码
-    List<TradeDuration> dayTime,                        // 日盘交易时间
-    List<TradeDuration> nightTime                       // 夜盘交易时间
+    LocalTime dayTimeStart,                             // 日盘开盘时间
+    LocalTime dayTimeEnd,                               // 日盘收盘时间
+    LocalTime nightTimeStart,                           // 夜盘开盘时间
+    LocalTime nightTimeEnd                              // 夜盘收盘时间
 ) implements Comparable<Product> {
 
     @Override
@@ -52,6 +52,37 @@ public record Product(
             }
         }
         return compare;
+    }
+
+    public Contract toContract(ContractType type) {
+        return Contract.builder()
+            .name(productName + type.label)
+            .quoteSymbol(productId + type.code)
+            .productId(productId)
+            .productName(productName)
+            .productClass(productClass)
+            .exchange(exchange)
+            .currency(currency)
+            .type(type)
+            .trading(true)
+            .priceTick(priceTick)
+            .volumeMultiple(volumeMultiple)
+            .underlyingMultiple(underlyingMultiple)
+            .underlyingSymbol(productId)
+            .longMarginRatio(Math.min(longMarginRatio, 1))
+            .shortMarginRatio(Math.min(shortMarginRatio, 1))
+            .openRatioByMoney(openRatioByMoney)
+            .openRatioByVolume(openRatioByVolume)
+            .closeRatioByMoney(closeRatioByMoney)
+            .closeRatioByVolume(closeRatioByVolume)
+            .closeTodayRatioByMoney(closeTodayRatioByMoney)
+            .closeTodayRatioByVolume(closeTodayRatioByVolume)
+            .maxMarketOrderVolume(maxMarketOrderVolume)
+            .minMarketOrderVolume(minMarketOrderVolume)
+            .maxLimitOrderVolume(maxLimitOrderVolume)
+            .minLimitOrderVolume(minLimitOrderVolume)
+            .gatewayChannel(gatewayChannel)
+            .build();
     }
 
     public double openCommission(int volume, double price) {

@@ -3,7 +3,7 @@ package com.starquant.gateway.ctp.x64v6v3v15v;
 import com.starquant.core.constant.Currency;
 import com.starquant.core.constant.*;
 import com.starquant.core.contract.ContractManager;
-import com.starquant.core.contract.ProductProvider;
+import com.starquant.core.contract.ProductManager;
 import com.starquant.core.model.*;
 import com.starquant.gateway.ctp.CtpFuturesProduct;
 import com.starquant.gateway.ctp.CtpGatewaySettings;
@@ -368,8 +368,11 @@ public class CtpTradeSpi extends CThostFtdcTraderSpi {
                 .minMarketOrderVolume(pProduct.getMinMarketOrderVolume())
                 .maxLimitOrderVolume(pProduct.getMaxLimitOrderVolume())
                 .minLimitOrderVolume(pProduct.getMinLimitOrderVolume());
-            CtpFuturesProduct.of(productId).ifPresent(p -> product.dayTime(p.dayTime).nightTime(p.nightTime));
-            ProductProvider.add(product.build());
+            CtpFuturesProduct.of(productId).ifPresent(p ->
+                product.dayTimeStart(p.dayTime.start).dayTimeEnd(p.dayTime.end)
+                    .nightTimeStart(p.nightTime.start).nightTimeEnd(p.nightTime.end)
+            );
+            ProductManager.add(product.build());
             dataLoaded.incrementAndGet();
             if (bIsLast) {
                 int loaded = dataLoaded.getAndSet(0);
@@ -433,7 +436,7 @@ public class CtpTradeSpi extends CThostFtdcTraderSpi {
                 .shortMarginRatio(pInstrument.getShortMarginRatio())
                 .gatewayChannel(gateway.channel())
                 .gatewayId(gatewayId);
-            ProductProvider.getOptional(gateway.channel(), productId).ifPresent(p -> {
+            ProductManager.getOptional(gateway.channel(), productId).ifPresent(p -> {
                 builder.productName(p.productName());
                 builder.openRatioByMoney(p.openRatioByMoney())
                     .openRatioByVolume(p.openRatioByVolume())
@@ -496,8 +499,8 @@ public class CtpTradeSpi extends CThostFtdcTraderSpi {
             double closeRatioByVolume = pInstrumentCommissionRate.getCloseRatioByVolume();
             double closeTodayRatioByMoney = pInstrumentCommissionRate.getCloseTodayRatioByMoney();
             double closeTodayRatioByVolume = pInstrumentCommissionRate.getCloseTodayRatioByVolume();
-            ProductProvider.getOptional(gateway.channel(), symbol).ifPresent(p ->
-                ProductProvider.add(
+            ProductManager.getOptional(gateway.channel(), symbol).ifPresent(p ->
+                ProductManager.add(
                     p.toBuilder().openRatioByMoney(openRatioByMoney)
                         .openRatioByVolume(openRatioByVolume)
                         .closeRatioByMoney(closeRatioByMoney)

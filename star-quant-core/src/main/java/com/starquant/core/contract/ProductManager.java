@@ -2,8 +2,10 @@ package com.starquant.core.contract;
 
 import com.google.common.collect.HashBasedTable;
 import com.google.common.collect.Table;
+import com.starquant.core.constant.ContractType;
 import com.starquant.core.constant.Direction;
 import com.starquant.core.constant.GatewayChannel;
+import com.starquant.core.constant.ProductClass;
 import com.starquant.core.model.Product;
 import lombok.experimental.UtilityClass;
 
@@ -12,7 +14,7 @@ import java.util.Optional;
 import java.util.stream.Stream;
 
 @UtilityClass
-public class ProductProvider {
+public class ProductManager {
 
     private final Table<GatewayChannel, String, Product> productTable = HashBasedTable.create();
 
@@ -22,6 +24,10 @@ public class ProductProvider {
 
     public void add(Product product) {
         productTable.put(product.gatewayChannel(), product.productId(), product);
+        if (GatewayChannel.CTP == product.gatewayChannel() && ProductClass.FUTURES == product.productClass()) {
+            ContractManager.add(product.toContract(ContractType.PRIMARY));
+            ContractManager.add(product.toContract(ContractType.SECONDARY));
+        }
     }
 
     public Optional<Product> getOptional(GatewayChannel gatewayChannel, String productId) {

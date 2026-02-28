@@ -25,7 +25,11 @@ public class ContractManager {
     }
 
     public void add(Contract contract) {
-        IContract c = new GatewayContract(contract);
+        IContract c = switch (contract.type()) {
+            case PRIMARY -> new PrimaryContract(contract);
+            case SECONDARY -> new SecondaryContract(contract);
+            default -> new GatewayContract(contract);
+        };
         contractMap.put(contract.unifiedSymbol(), c);
     }
 

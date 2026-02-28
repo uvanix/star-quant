@@ -9,10 +9,10 @@ import java.util.List;
 
 public interface CompositeContract extends IContract {
 
-    default Contract buildContract(ContractType type, IContract contract, boolean trading) {
-        String quoteSymbol = contract.symbol().replaceAll("\\d+$", type.code);
+    default Contract buildContract(ContractType type, Contract contract, boolean trading) {
+        String quoteSymbol = contract.quoteSymbol().replaceAll("\\d+$", type.code);
         String name = contract.name().replaceAll("\\d+$", type.label);
-        return contract.contract().toBuilder()
+        return contract.toBuilder()
             .quoteSymbol(quoteSymbol)
             .trading(trading)
             .type(type)
