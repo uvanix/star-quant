@@ -1,6 +1,10 @@
 package com.starquant.admin.service.impl;
 
 import com.starquant.admin.service.TradeService;
+import com.starquant.core.IContract;
+import com.starquant.core.constant.GatewayChannel;
+import com.starquant.core.contract.ContractManager;
+import com.starquant.core.model.Bar;
 import com.starquant.core.model.Order;
 import com.starquant.core.model.Position;
 import com.starquant.core.model.Trade;
@@ -16,6 +20,12 @@ import java.util.List;
 @Service
 @RequiredArgsConstructor
 public class TradeServiceImpl implements TradeService {
+
+    @Override
+    public List<Bar> kLine(String symbol, GatewayChannel gatewayChannel) {
+        IContract contract = ContractManager.get(symbol, gatewayChannel);
+        return contract.minuteKLine().bars();
+    }
 
     @Override
     public Order submit(Order order) {

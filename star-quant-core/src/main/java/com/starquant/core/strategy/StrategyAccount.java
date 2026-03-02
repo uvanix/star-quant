@@ -155,7 +155,7 @@ public class StrategyAccount implements IAccount, TickAware, TransactionAware {
     @Override
     public Order submitOrder(Order order) {
         if (order.isOpen()) {
-            Contract contract = ContractManager.get(order.tradingSymbol(), order.gatewayChannel());
+            Contract contract = ContractManager.get(order.tradingSymbol(), order.gatewayChannel()).contract();
             double margin = switch (order.direction()) {
                 case D_Buy -> contract.longMarginRatio();
                 case D_Sell -> contract.shortMarginRatio();

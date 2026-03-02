@@ -2,31 +2,28 @@ package com.starquant.core.contract;
 
 import com.starquant.core.IContract;
 import com.starquant.core.constant.ContractType;
+import com.starquant.core.constant.PeriodUnit;
+import com.starquant.core.market.KLine;
+import com.starquant.core.model.Bar;
 import com.starquant.core.model.Contract;
+import com.starquant.core.model.Tick;
 import lombok.extern.slf4j.Slf4j;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
 @Slf4j
 public class IndexContract implements CompositeContract {
 
-    private final List<IContract> memberContracts;
     private final Contract contract;
+    private final KLine minueKLine;
 
-    public IndexContract(List<IContract> memberContracts) {
-        this.memberContracts = memberContracts;
-        this.contract = buildContract(ContractType.INDEX, memberContracts.getFirst().contract(), false);
-    }
+    private final List<IContract> members = new ArrayList<>();
 
-    @Override
-    public List<IContract> memberContracts() {
-        return memberContracts;
-    }
-
-    @Override
-    public Contract contract() {
-        return contract;
+    public IndexContract(Contract contract) {
+        this.contract = buildContract(ContractType.INDEX, contract, false);
+        this.minueKLine = new KLine(1, PeriodUnit.MINUTE, 120, this::onBar);
     }
 
     @Override
@@ -44,5 +41,30 @@ public class IndexContract implements CompositeContract {
             return false;
         IndexContract other = (IndexContract) obj;
         return Objects.equals(unifiedSymbol(), other.unifiedSymbol());
+    }
+
+    @Override
+    public Contract contract() {
+        return contract;
+    }
+
+    @Override
+    public List<IContract> members() {
+        return members;
+    }
+
+    @Override
+    public KLine minuteKLine() {
+        return minueKLine;
+    }
+
+    @Override
+    public void onTick(Tick tick) {
+        // TODO 指数合约合成Tick
+    }
+
+    @Override
+    public void onBar(Bar bar) {
+        log.info("Bar合成 {}", bar);
     }
 }

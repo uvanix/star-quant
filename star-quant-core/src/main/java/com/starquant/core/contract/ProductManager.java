@@ -24,9 +24,15 @@ public class ProductManager {
 
     public void add(Product product) {
         productTable.put(product.gatewayChannel(), product.productId(), product);
-        if (GatewayChannel.CTP == product.gatewayChannel() && ProductClass.FUTURES == product.productClass()) {
-            ContractManager.add(product.toContract(ContractType.PRIMARY));
-            ContractManager.add(product.toContract(ContractType.SECONDARY));
+        if (GatewayChannel.CTP == product.gatewayChannel()) {
+            if (ProductClass.FUTURES == product.productClass()) {
+                ContractManager.add(product.toContract(ContractType.INDEX));
+                ContractManager.add(product.toContract(ContractType.PRIMARY));
+                ContractManager.add(product.toContract(ContractType.SECONDARY));
+            } else if (ProductClass.OPTION == product.productClass()
+                || ProductClass.SPOT_OPTION == product.productClass()) {
+                ContractManager.add(product.toContract(ContractType.OPTION_CHAIN));
+            }
         }
     }
 

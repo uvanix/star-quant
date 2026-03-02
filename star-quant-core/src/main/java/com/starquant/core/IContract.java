@@ -3,15 +3,18 @@ package com.starquant.core;
 import com.starquant.core.constant.Exchange;
 import com.starquant.core.constant.GatewayChannel;
 import com.starquant.core.constant.ProductClass;
+import com.starquant.core.market.KLine;
 import com.starquant.core.model.Contract;
 
 public interface IContract {
+
+    Contract contract();
 
     boolean subscribe(String gatewayId);
 
     boolean unsubscribe(String gatewayId);
 
-    Contract contract();
+    KLine minuteKLine();
 
     default String name() {
         return contract().name();
@@ -19,10 +22,6 @@ public interface IContract {
 
     default String symbol() {
         return contract().quoteSymbol();
-    }
-
-    default String underlyingSymbol() {
-        return contract().underlyingSymbol();
     }
 
     default Exchange exchange() {

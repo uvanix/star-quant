@@ -56,15 +56,14 @@ public record Product(
 
     public Contract toContract(ContractType type) {
         return Contract.builder()
-            .name(productName + type.label)
-            .quoteSymbol(productId + type.code)
+            .name(type.name(productName))
+            .quoteSymbol(type.symbol(productId))
             .productId(productId)
             .productName(productName)
             .productClass(productClass)
             .exchange(exchange)
             .currency(currency)
             .type(type)
-            .trading(true)
             .priceTick(priceTick)
             .volumeMultiple(volumeMultiple)
             .underlyingMultiple(underlyingMultiple)

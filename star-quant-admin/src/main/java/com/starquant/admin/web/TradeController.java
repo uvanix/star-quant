@@ -2,6 +2,8 @@ package com.starquant.admin.web;
 
 import com.starquant.admin.service.TradeService;
 import com.starquant.core.R;
+import com.starquant.core.constant.GatewayChannel;
+import com.starquant.core.model.Bar;
 import com.starquant.core.model.Order;
 import com.starquant.core.model.Position;
 import com.starquant.core.model.Trade;
@@ -22,6 +24,12 @@ import java.util.List;
 public class TradeController {
 
     private final TradeService tradeService;
+
+    @Operation(summary = "K线")
+    @GetMapping("kLine")
+    public R<List<Bar>> kLine(String symbol, GatewayChannel gatewayChannel) {
+        return R.of(tradeService.kLine(symbol, gatewayChannel));
+    }
 
     @Operation(summary = "报单")
     @PostMapping("/submit")

@@ -27,9 +27,9 @@ const routes: RouteRecordRaw[] = [
         meta: {title: 'gateway'}
       },
       {
-        path: '/trading',
-        name: 'trading',
-        component: () => import('@/views/gateway/trade.vue'),
+        path: '/trade',
+        name: 'trade',
+        component: () => import('@/views/trade/index.vue'),
         meta: {title: 'trading'}
       },
       {

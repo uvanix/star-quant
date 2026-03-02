@@ -35,7 +35,7 @@ const contractQuery = reactive<ContractQueryParams>({
   exchange: null,
   productClass: null,
   page: 1,
-  pageSize: 10
+  pageSize: 20
 })
 
 const form = reactive<Gateway>({
@@ -179,10 +179,10 @@ loadData(form.channel)
         <el-select v-if="GatewayUsage.MARKET == props.activeTab" v-model="form.subscribedContracts"
                    clearable multiple filterable remote reserve-keyword :remote-method="loadContract"
                    collapse-tags collapse-tags-tooltip :max-collapse-tags="3" :loading="loading">
-          <el-option v-for="i in subscribedContract" :key="i.unifiedSymbol" :label="i.name" :value="i.tradingSymbol">
+          <el-option v-for="i in subscribedContract" :key="i.unifiedSymbol" :label="i.name" :value="i.quoteSymbol">
             <span v-if="i.gatewayChannel === GatewayChannel.CTP" style="float: left;">{{ i.productName }}</span>
-            <span style="float: left;">{{ i.name }}</span>
-            <span style="float: right"> {{ i.unifiedSymbol }} </span>
+            <span style="float: left;margin: 0 10px;">{{ i.name }}</span>
+            <span style="float: right">{{ i.unifiedSymbol }} </span>
           </el-option>
         </el-select>
         <el-select v-else v-model="form.marketGatewayId" clearable filterable>

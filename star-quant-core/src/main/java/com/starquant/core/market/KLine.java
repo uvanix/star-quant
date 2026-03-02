@@ -16,19 +16,23 @@ import java.util.function.Consumer;
 public class KLine implements TickAware, BarAware {
 
     private final BarGenerator barGenerator;
-    private final Consumer<Bar> barConsumer;
     private final RingArray<Bar> bars;
     private final List<Indicator> indicators;
+    private final Consumer<Bar> barConsumer;
 
-    public KLine(int barPeriod, PeriodUnit barUnit, Consumer<Bar> barConsumer, int barCacheSize) {
+    public KLine(int barPeriod, PeriodUnit barUnit, int barCacheSize, Consumer<Bar> barConsumer) {
         this.barGenerator = new BarGenerator(barPeriod, barUnit, this::onBar);
-        this.barConsumer = barConsumer;
         this.bars = new RingArray<>(barCacheSize);
         this.indicators = new ArrayList<>();
+        this.barConsumer = barConsumer;
     }
 
     public Bar getBar(int history) {
         return bars.value(history);
+    }
+
+    public List<Bar> bars() {
+        return bars.snapshot();
     }
 
     public void addIndicator(Indicator indicator) {

@@ -109,7 +109,7 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     public Contract contract(GatewayChannel channel, String symbol) {
-        return ContractManager.get(symbol, channel);
+        return ContractManager.get(symbol, channel).contract();
     }
 
     @PostConstruct

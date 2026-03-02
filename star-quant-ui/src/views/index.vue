@@ -16,9 +16,9 @@ const toggleDark = useToggle(isDark)
             <span>Star Quant</span>
           </div>
         </el-menu-item>
-        <el-menu-item index="product">产品</el-menu-item>
         <el-menu-item index="gateway">网关</el-menu-item>
-        <el-menu-item index="trading">交易</el-menu-item>
+        <el-menu-item index="product">产品</el-menu-item>
+        <el-menu-item index="trade">交易</el-menu-item>
         <el-menu-item index="playback">回测</el-menu-item>
         <el-menu-item index="logger">日志</el-menu-item>
 

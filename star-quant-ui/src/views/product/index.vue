@@ -225,16 +225,15 @@ loadTable()
       </el-table>
     </div>
 
-    <el-pagination
-      class="pagination"
-      background
-      layout="total, sizes, prev, pager, next"
-      :current-page="query.page"
-      :page-size="query.pageSize"
-      :total="total"
-      :page-sizes="[10, 50, 200, 500]"
-      @current-change="onPageChange"
-      @size-change="onSizeChange"
+    <el-pagination background
+                   class="pagination"
+                   layout="total, sizes, prev, pager, next"
+                   :current-page="query.page"
+                   :page-size="query.pageSize"
+                   :total="total"
+                   :page-sizes="[10, 50, 200, 500]"
+                   @current-change="onPageChange"
+                   @size-change="onSizeChange"
     />
   </div>
 

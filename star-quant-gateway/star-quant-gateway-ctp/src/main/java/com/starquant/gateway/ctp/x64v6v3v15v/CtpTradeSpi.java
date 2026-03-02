@@ -1,5 +1,6 @@
 package com.starquant.gateway.ctp.x64v6v3v15v;
 
+import com.starquant.core.IContract;
 import com.starquant.core.constant.Currency;
 import com.starquant.core.constant.*;
 import com.starquant.core.contract.ContractManager;
@@ -447,7 +448,8 @@ public class CtpTradeSpi extends CThostFtdcTraderSpi {
             });
             Contract contract = builder.build();
             contractMap.put(symbol, contract);
-            ContractManager.add(contract);
+            IContract ic = ContractManager.add(contract);
+            ContractManager.loadContractGroup(ic);
             if (ProductClass.FUTURES == productClass) {
                 commissionQueue.add(symbol);
             }
@@ -459,7 +461,6 @@ public class CtpTradeSpi extends CThostFtdcTraderSpi {
                 log.info("{} {} 合约信息获取完成, 共计 {} 条", logInfo, nRequestID, dataLoaded.get());
                 instrumentQueried.set(true);
                 startIntervalQuery();
-                ContractManager.loadContractGroup(gateway.channel());
             }
         } catch (Throwable t) {
             log.error("{} {} 处理合约查询回报异常", logInfo, nRequestID, t);
