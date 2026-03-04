@@ -19,13 +19,13 @@ import java.util.Objects;
 public class PrimaryContract implements IContract, TickAware, BarAware {
 
     private final Contract contract;
-    private final KLine minueKLine;
+    private final KLine minuteKLine;
 
     private final List<IContract> members = new ArrayList<>();
 
     public PrimaryContract(Contract contract) {
         this.contract = buildContract(ContractType.PRIMARY, contract, true);
-        this.minueKLine = new KLine(1, PeriodUnit.MINUTE, 120, this::onBar);
+        this.minuteKLine = new KLine(1, PeriodUnit.MINUTE, 120, this::onBar);
     }
 
     @Override
@@ -57,7 +57,7 @@ public class PrimaryContract implements IContract, TickAware, BarAware {
 
     @Override
     public KLine minuteKLine() {
-        return minueKLine;
+        return minuteKLine;
     }
 
     @Override

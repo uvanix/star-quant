@@ -6,6 +6,7 @@ import com.starquant.core.constant.GatewayChannel;
 import com.starquant.core.constant.ProductClass;
 import com.starquant.core.market.KLine;
 import com.starquant.core.model.Contract;
+import com.starquant.core.model.Tick;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -26,7 +27,9 @@ public interface IContract extends TickAware {
 
     Contract contract();
 
-    List<IContract> members();
+    default List<IContract> members() {
+        throw new UnsupportedOperationException();
+    }
 
     default void add(IContract contract) {
         members().add(contract);
@@ -49,6 +52,13 @@ public interface IContract extends TickAware {
     }
 
     KLine minuteKLine();
+
+    @Override
+    default void onTick(Tick tick) {
+        if (contract().tradingSymbol().equals(tick.tradingSymbol())) {
+            minuteKLine().onTick(tick);
+        }
+    }
 
     default String name() {
         return contract().name();

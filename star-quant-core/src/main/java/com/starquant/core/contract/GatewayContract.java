@@ -8,21 +8,19 @@ import com.starquant.core.gateway.GatewayManager;
 import com.starquant.core.market.KLine;
 import com.starquant.core.model.Bar;
 import com.starquant.core.model.Contract;
-import com.starquant.core.model.Tick;
 import lombok.extern.slf4j.Slf4j;
 
-import java.util.List;
 import java.util.Objects;
 
 @Slf4j
 public class GatewayContract implements IContract, TickAware, BarAware {
 
     private final Contract contract;
-    private final KLine minueKLine;
+    private final KLine minuteKLine;
 
     public GatewayContract(Contract contract) {
         this.contract = contract;
-        this.minueKLine = new KLine(1, PeriodUnit.MINUTE, 120, this::onBar);
+        this.minuteKLine = new KLine(1, PeriodUnit.MINUTE, 120, this::onBar);
     }
 
     @Override
@@ -48,11 +46,6 @@ public class GatewayContract implements IContract, TickAware, BarAware {
     }
 
     @Override
-    public List<IContract> members() {
-        return List.of(this);
-    }
-
-    @Override
     public boolean subscribe(String gatewayId) {
         log.info("网关 {} 合约订阅 {}", gatewayId, unifiedSymbol());
         return GatewayManager.getMarketGateway(gatewayId).subscribe(contract.tradingSymbol());
@@ -66,12 +59,7 @@ public class GatewayContract implements IContract, TickAware, BarAware {
 
     @Override
     public KLine minuteKLine() {
-        return minueKLine;
-    }
-
-    @Override
-    public void onTick(Tick tick) {
-        minueKLine.onTick(tick);
+        return minuteKLine;
     }
 
     @Override

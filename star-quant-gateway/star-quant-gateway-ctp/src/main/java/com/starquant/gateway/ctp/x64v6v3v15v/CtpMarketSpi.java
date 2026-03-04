@@ -1,6 +1,5 @@
 package com.starquant.gateway.ctp.x64v6v3v15v;
 
-import com.starquant.core.IContract;
 import com.starquant.core.constant.ConnectionState;
 import com.starquant.core.constant.DateTimeConstant;
 import com.starquant.core.contract.ContractManager;
@@ -16,7 +15,9 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.ZoneId;
-import java.util.*;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -32,7 +33,6 @@ public class CtpMarketSpi extends CThostFtdcMdSpi {
     private CThostFtdcMdApi cThostFtdcMdApi;
     private ExecutorService executorService;
     private LocalDate tradingDay;
-    private final ConcurrentHashMap<String, Set<String>> subscribedSymbolMap = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<String, Tick> lastTickMap = new ConcurrentHashMap<>();
     private volatile long lastUpdateTickTime = System.currentTimeMillis();
 
@@ -186,18 +186,7 @@ public class CtpMarketSpi extends CThostFtdcMdSpi {
                 // 修改登录状态为true
                 loginStatus = true;
                 for (String symbol : gateway.gateway().getSubscribedContracts()) {
-                    ContractManager.getOptional(symbol, gateway.channel()).ifPresent(c -> {
-                        c.subscribe(gatewayId);
-                        for (IContract member : c.members()) {
-                            Set<String> set = subscribedSymbolMap.get(member.symbol());
-                            if (Objects.isNull(set)) {
-                                set = new HashSet<>();
-                            }
-                            set.add(member.symbol());
-                            set.add(symbol);
-                            subscribedSymbolMap.put(member.symbol(), set);
-                        }
-                    });
+                    ContractManager.getOptional(symbol, gateway.channel()).ifPresent(c -> c.subscribe(gatewayId));
                 }
             } else {
                 log.warn("{} 登录回报错误 错误ID={}, 错误信息={}", logInfo, pRspInfo.getErrorID(), pRspInfo.getErrorMsg());
@@ -400,11 +389,9 @@ public class CtpMarketSpi extends CThostFtdcMdSpi {
             if (log.isTraceEnabled()) {
                 log.trace("{} 行情数据转Tick {}", logInfo, tick);
             }
-            Optional.ofNullable(subscribedSymbolMap.get(symbol)).ifPresent(p -> {
-                for (String s : p) {
-                    ContractManager.getOptional(s, gateway.channel()).ifPresent(c -> c.onTick(tick));
-                }
-            });
+            for (String s : gateway.gateway().getSubscribedContracts()) {
+                ContractManager.getOptional(s, gateway.channel()).ifPresent(c -> c.onTick(tick));
+            }
         } catch (Throwable t) {
             log.error("{} 行情推送解析异常", logInfo, t);
         }

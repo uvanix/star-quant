@@ -16,16 +16,16 @@ import java.util.List;
 import java.util.Objects;
 
 @Slf4j
-public class OptionChainContract implements  IContract, TickAware, BarAware {
+public class OptionChainContract implements IContract, TickAware, BarAware {
 
     private final Contract contract;
-    private final KLine minueKLine;
+    private final KLine minuteKLine;
 
     private final List<IContract> members = new ArrayList<>();
 
     public OptionChainContract(Contract contract) {
         this.contract = buildContract(ContractType.OPTION_CHAIN, contract, false);
-        this.minueKLine = new KLine(1, PeriodUnit.MINUTE, 120, this::onBar);
+        this.minuteKLine = new KLine(1, PeriodUnit.MINUTE, 120, this::onBar);
     }
 
     @Override
@@ -57,7 +57,7 @@ public class OptionChainContract implements  IContract, TickAware, BarAware {
 
     @Override
     public KLine minuteKLine() {
-        return minueKLine;
+        return minuteKLine;
     }
 
     @Override
