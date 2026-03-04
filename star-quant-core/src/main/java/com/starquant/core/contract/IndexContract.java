@@ -1,6 +1,8 @@
 package com.starquant.core.contract;
 
+import com.starquant.core.BarAware;
 import com.starquant.core.IContract;
+import com.starquant.core.TickAware;
 import com.starquant.core.constant.ContractType;
 import com.starquant.core.constant.PeriodUnit;
 import com.starquant.core.market.KLine;
@@ -14,7 +16,7 @@ import java.util.List;
 import java.util.Objects;
 
 @Slf4j
-public class IndexContract implements CompositeContract {
+public class IndexContract implements IContract, TickAware, BarAware {
 
     private final Contract contract;
     private final KLine minueKLine;

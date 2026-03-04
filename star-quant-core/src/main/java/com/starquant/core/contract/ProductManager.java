@@ -16,14 +16,14 @@ import java.util.stream.Stream;
 @UtilityClass
 public class ProductManager {
 
-    private final Table<GatewayChannel, String, Product> productTable = HashBasedTable.create();
+    private final Table<String, GatewayChannel, Product> productTable = HashBasedTable.create();
 
     public Stream<Product> all() {
         return productTable.values().stream();
     }
 
     public void add(Product product) {
-        productTable.put(product.gatewayChannel(), product.productId(), product);
+        productTable.put(product.productId(), product.gatewayChannel(), product);
         if (GatewayChannel.CTP == product.gatewayChannel()) {
             if (ProductClass.FUTURES == product.productClass()) {
                 ContractManager.add(product.toContract(ContractType.INDEX));
@@ -36,27 +36,28 @@ public class ProductManager {
         }
     }
 
-    public Optional<Product> getOptional(GatewayChannel gatewayChannel, String productId) {
-        return Optional.ofNullable(productTable.get(gatewayChannel, productId));
+    public Optional<Product> getOptional(String productId, GatewayChannel gatewayChannel) {
+        return Optional.ofNullable(productTable.get(productId, gatewayChannel));
     }
 
-    public Product get(GatewayChannel gatewayChannel, String productId) {
-        return getOptional(gatewayChannel, productId)
-            .orElseThrow(() -> new NoSuchElementException("未找到产品信息" + gatewayChannel + "-" + productId));
+    public Product get(String productId, GatewayChannel gatewayChannel) {
+        return getOptional(productId, gatewayChannel)
+            .orElseThrow(() -> new NoSuchElementException("未找到产品 " + productId + "@" + gatewayChannel));
     }
 
-    public double commission(GatewayChannel gatewayChannel, String productId, boolean closeToday,
+    public double commission(String productId, GatewayChannel gatewayChannel,
                              int openVolume, double openPrice,
-                             int closeVolume, double closePrice) {
-        Product product = get(gatewayChannel, productId);
+                             int closeVolume, double closePrice,
+                             boolean closeToday) {
+        Product product = get(productId, gatewayChannel);
         return product.openCommission(openVolume, openPrice) + product.closeCommission(closeVolume, closePrice, closeToday);
     }
 
-    public double profit(GatewayChannel gatewayChannel, String productId, boolean closeToday,
+    public double profit(String productId, GatewayChannel gatewayChannel,
                          int openVolume, double openPrice,
                          int closeVolume, double closePrice,
-                         Direction direction) {
-        Product product = get(gatewayChannel, productId);
+                         Direction direction, boolean closeToday) {
+        Product product = get(productId, gatewayChannel);
         return product.profit(openVolume, openPrice, closeVolume, closePrice, direction, closeToday);
     }
 }

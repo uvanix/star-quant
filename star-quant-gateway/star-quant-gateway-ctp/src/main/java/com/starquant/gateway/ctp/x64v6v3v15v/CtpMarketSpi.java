@@ -1,5 +1,6 @@
 package com.starquant.gateway.ctp.x64v6v3v15v;
 
+import com.starquant.core.IContract;
 import com.starquant.core.constant.ConnectionState;
 import com.starquant.core.constant.DateTimeConstant;
 import com.starquant.core.contract.ContractManager;
@@ -15,9 +16,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.ZoneId;
-import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
+import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -33,7 +32,7 @@ public class CtpMarketSpi extends CThostFtdcMdSpi {
     private CThostFtdcMdApi cThostFtdcMdApi;
     private ExecutorService executorService;
     private LocalDate tradingDay;
-    private final ConcurrentHashMap<String, String> subscribedSymbol = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<String, Set<String>> subscribedSymbolMap = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<String, Tick> lastTickMap = new ConcurrentHashMap<>();
     private volatile long lastUpdateTickTime = System.currentTimeMillis();
 
@@ -187,12 +186,18 @@ public class CtpMarketSpi extends CThostFtdcMdSpi {
                 // 修改登录状态为true
                 loginStatus = true;
                 for (String symbol : gateway.gateway().getSubscribedContracts()) {
-                    subscribedSymbol.put(symbol, symbol);
-                }
-                if (!subscribedSymbol.isEmpty()) {
-                    String[] symbolArray = subscribedSymbol.keySet().toArray(new String[subscribedSymbol.size()]);
-                    log.info("{} 开始订阅合约: {}", logInfo, symbolArray);
-                    cThostFtdcMdApi.SubscribeMarketData(symbolArray, subscribedSymbol.size());
+                    ContractManager.getOptional(symbol, gateway.channel()).ifPresent(c -> {
+                        c.subscribe(gatewayId);
+                        for (IContract member : c.members()) {
+                            Set<String> set = subscribedSymbolMap.get(member.symbol());
+                            if (Objects.isNull(set)) {
+                                set = new HashSet<>();
+                            }
+                            set.add(member.symbol());
+                            set.add(symbol);
+                            subscribedSymbolMap.put(member.symbol(), set);
+                        }
+                    });
                 }
             } else {
                 log.warn("{} 登录回报错误 错误ID={}, 错误信息={}", logInfo, pRspInfo.getErrorID(), pRspInfo.getErrorMsg());
@@ -229,7 +234,6 @@ public class CtpMarketSpi extends CThostFtdcMdSpi {
 
     public boolean subscribe(String symbol) {
         log.info("{} 开始订阅合约: {}", logInfo, symbol);
-        subscribedSymbol.put(symbol, symbol);
         if (isConnected()) {
             try {
                 cThostFtdcMdApi.SubscribeMarketData(new String[]{symbol}, 1);
@@ -246,7 +250,6 @@ public class CtpMarketSpi extends CThostFtdcMdSpi {
 
     public boolean unsubscribe(String symbol) {
         log.info("{} 开始退订合约: {}", logInfo, symbol);
-        subscribedSymbol.remove(symbol);
         if (isConnected()) {
             try {
                 cThostFtdcMdApi.UnSubscribeMarketData(new String[]{symbol}, 1);
@@ -305,8 +308,8 @@ public class CtpMarketSpi extends CThostFtdcMdSpi {
         try {
             String symbol = pDepthMarketData.getInstrumentID();
             LocalDate actionDay = LocalDate.parse(pDepthMarketData.getActionDay(), DateTimeConstant.D_FORMAT_INT_FORMATTER);
-            int updateMillisec = pDepthMarketData.getUpdateMillisec();
-            LocalTime actionTime = LocalTime.parse(pDepthMarketData.getUpdateTime(), DateTimeConstant.T_FORMAT_FORMATTER).withNano(updateMillisec * 1000000);
+            int updateMill = pDepthMarketData.getUpdateMillisec();
+            LocalTime actionTime = LocalTime.parse(pDepthMarketData.getUpdateTime(), DateTimeConstant.T_FORMAT_FORMATTER).withNano(updateMill * 1000000);
             long actionTimestamp = LocalDateTime.of(actionDay, actionTime).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli();
             String tradingDayStr = pDepthMarketData.getTradingDay();
             if (Objects.nonNull(tradingDayStr)) {
@@ -393,9 +396,15 @@ public class CtpMarketSpi extends CThostFtdcMdSpi {
                     .priceTick(contract.priceTick());
             });
             Tick tick = builder.build();
-            log.info("{} 行情数据转Tick {}", logInfo, tick);
             lastTickMap.put(symbol, tick);
-            ContractManager.onTick(tick);
+            if (log.isTraceEnabled()) {
+                log.trace("{} 行情数据转Tick {}", logInfo, tick);
+            }
+            Optional.ofNullable(subscribedSymbolMap.get(symbol)).ifPresent(p -> {
+                for (String s : p) {
+                    ContractManager.getOptional(s, gateway.channel()).ifPresent(c -> c.onTick(tick));
+                }
+            });
         } catch (Throwable t) {
             log.error("{} 行情推送解析异常", logInfo, t);
         }

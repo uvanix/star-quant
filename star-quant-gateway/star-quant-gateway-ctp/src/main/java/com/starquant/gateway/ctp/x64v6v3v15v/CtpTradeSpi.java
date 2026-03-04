@@ -437,7 +437,7 @@ public class CtpTradeSpi extends CThostFtdcTraderSpi {
                 .shortMarginRatio(pInstrument.getShortMarginRatio())
                 .gatewayChannel(gateway.channel())
                 .gatewayId(gatewayId);
-            ProductManager.getOptional(gateway.channel(), productId).ifPresent(p -> {
+            ProductManager.getOptional(productId, gateway.channel()).ifPresent(p -> {
                 builder.productName(p.productName());
                 builder.openRatioByMoney(p.openRatioByMoney())
                     .openRatioByVolume(p.openRatioByVolume())
@@ -449,7 +449,7 @@ public class CtpTradeSpi extends CThostFtdcTraderSpi {
             Contract contract = builder.build();
             contractMap.put(symbol, contract);
             IContract ic = ContractManager.add(contract);
-            ContractManager.loadContractGroup(ic);
+            ContractManager.addContractComposite(ic);
             if (ProductClass.FUTURES == productClass) {
                 commissionQueue.add(symbol);
             }
@@ -500,7 +500,7 @@ public class CtpTradeSpi extends CThostFtdcTraderSpi {
             double closeRatioByVolume = pInstrumentCommissionRate.getCloseRatioByVolume();
             double closeTodayRatioByMoney = pInstrumentCommissionRate.getCloseTodayRatioByMoney();
             double closeTodayRatioByVolume = pInstrumentCommissionRate.getCloseTodayRatioByVolume();
-            ProductManager.getOptional(gateway.channel(), symbol).ifPresent(p ->
+            ProductManager.getOptional(symbol, gateway.channel()).ifPresent(p ->
                 ProductManager.add(
                     p.toBuilder().openRatioByMoney(openRatioByMoney)
                         .openRatioByVolume(openRatioByVolume)

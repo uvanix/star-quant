@@ -11,6 +11,7 @@ import com.starquant.core.model.Contract;
 import com.starquant.core.model.Tick;
 import lombok.extern.slf4j.Slf4j;
 
+import java.util.List;
 import java.util.Objects;
 
 @Slf4j
@@ -44,6 +45,11 @@ public class GatewayContract implements IContract, TickAware, BarAware {
     @Override
     public Contract contract() {
         return contract;
+    }
+
+    @Override
+    public List<IContract> members() {
+        return List.of(this);
     }
 
     @Override

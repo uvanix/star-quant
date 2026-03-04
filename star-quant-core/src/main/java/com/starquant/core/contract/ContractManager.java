@@ -1,17 +1,15 @@
 package com.starquant.core.contract;
 
+import com.google.common.collect.HashBasedTable;
+import com.google.common.collect.Table;
 import com.starquant.core.IContract;
-import com.starquant.core.TickAware;
 import com.starquant.core.constant.ContractType;
 import com.starquant.core.constant.GatewayChannel;
 import com.starquant.core.constant.ProductClass;
 import com.starquant.core.model.Contract;
-import com.starquant.core.model.Tick;
 import lombok.experimental.UtilityClass;
 import lombok.extern.slf4j.Slf4j;
 
-import java.util.HashMap;
-import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.Optional;
 import java.util.stream.Stream;
@@ -20,10 +18,10 @@ import java.util.stream.Stream;
 @UtilityClass
 public class ContractManager {
 
-    private final Map<String, IContract> contractMap = new HashMap<>(8192);
+    private final Table<String, GatewayChannel, IContract> contractTable = HashBasedTable.create();
 
     public Stream<IContract> all() {
-        return contractMap.values().stream();
+        return contractTable.values().stream();
     }
 
     public IContract add(Contract contract) {
@@ -34,23 +32,20 @@ public class ContractManager {
             case OPTION_CHAIN -> new OptionChainContract(contract);
             default -> new GatewayContract(contract);
         };
-        contractMap.put(contract.unifiedSymbol(), c);
+        contractTable.put(c.symbol(), c.gatewayChannel(), c);
         return c;
     }
 
-    public Optional<IContract> getOptional(String unifiedSymbol) {
-        return Optional.ofNullable(contractMap.get(unifiedSymbol));
-    }
-
     public Optional<IContract> getOptional(String symbol, GatewayChannel channel) {
-        return all().filter(p -> p.gatewayChannel() == channel && p.symbol().equals(symbol)).findFirst();
+        return Optional.ofNullable(contractTable.get(symbol, channel));
     }
 
     public IContract get(String symbol, GatewayChannel channel) {
-        return getOptional(symbol, channel).orElseThrow(() -> new NoSuchElementException("未找到合约" + symbol + "@" + channel));
+        return getOptional(symbol, channel)
+            .orElseThrow(() -> new NoSuchElementException("未找到合约 " + symbol + "@" + channel));
     }
 
-    public void loadContractGroup(IContract contract) {
+    public void addContractComposite(IContract contract) {
         if (ProductClass.FUTURES == contract.productClass()) {
             // 聚合期货指数合约
             String indexSymbol = ContractType.INDEX.symbol(contract.productId());
@@ -78,13 +73,5 @@ public class ContractManager {
                 .map(OptionChainContract.class::cast)
                 .ifPresent(p -> p.add(contract));
         }
-    }
-
-    public void onTick(Tick tick) {
-        getOptional(tick.unifiedSymbol()).ifPresent(c -> {
-            if (c instanceof TickAware tickAware) {
-                tickAware.onTick(tick);
-            }
-        });
     }
 }
