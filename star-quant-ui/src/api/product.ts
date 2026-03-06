@@ -7,7 +7,7 @@ export interface Product {
   productName: string,
   exchange: string,
   productClass: string,
-  gatewayChannel: string,
+  gatewayChannel: GatewayChannel,
 
   priceTick: number,
   volumeMultiple: number,
@@ -37,7 +37,7 @@ export interface Product {
 
 export interface ProductQueryParams {
   keyword: string | null
-  gatewayChannel: string | null
+  gatewayChannel: GatewayChannel | null
   exchange: string | null
   productClass: string | null
   page: number | 1
@@ -76,7 +76,7 @@ export interface Contract {
   closeRatioByVolume: number,
   closeTodayRatioByMoney: number,
   closeTodayRatioByVolume: number,
-  gatewayChannel: string,
+  gatewayChannel: GatewayChannel,
   gatewayId: string,
   unifiedSymbol: string
 }
@@ -84,7 +84,7 @@ export interface Contract {
 export interface ContractQueryParams {
   keyword: string | null
   productId: string | null
-  gatewayChannel: string | null
+  gatewayChannel: GatewayChannel | null
   exchange: string | null
   productClass: string | null
   page: number | 1

@@ -24,10 +24,10 @@ public record Bar(
     double closePrice,             // 收盘价
 
     double volume,                 // 当天成交总量
-    double turnover,               // 当天成交总额
-    double openInterest,           // 总持仓量
     double volumeDelta,            // K线成交量/现手
+    double turnover,               // 当天成交总额
     double turnoverDelta,          // K线成交总额变化
+    double openInterest,           // 总持仓量
     double openInterestDelta,      // K线持仓量变化/增仓
 
     Tick lastTick                  // 最新行情

@@ -2,23 +2,17 @@
 import {nextTick, onMounted, onUnmounted, ref} from 'vue'
 import {type Chart, dispose, init} from 'klinecharts'
 import GatewayAPI, {ConnectionState, type Gateway, GatewayChannel, GatewayUsage} from '@/api/gateway.ts'
+import TradeApi from '@/api/trade.ts'
 import ProductAPI, {type Contract} from '@/api/product.ts'
 
 const marketGateways = ref<Gateway[]>([])
 const tradeGateways = ref<Gateway[]>([])
 const subscribedContracts = ref<string[]>([])
 const tradeGateway = ref<Gateway | null>(null)
-const symbol = ref(null)
-const contract = ref<Contract | null>(null)
+const selectedSymbol = ref<string | null>(null)
 
 const loading = ref(false)
 const chart = ref<Chart | null>(null)
-
-function resizeChart() {
-  if (chart.value) {
-    chart.value.resize()
-  }
-}
 
 function loadGateway() {
   GatewayAPI.list(GatewayUsage.MARKET).then(res => {
@@ -32,49 +26,73 @@ function loadGateway() {
 function onGatewayChange(gateway: Gateway) {
   const gw = marketGateways.value.find(p => p.name === gateway.marketGatewayId)
   subscribedContracts.value = gw?.subscribedContracts ?? []
-  symbol.value = null
-  contract.value = null
+  selectedSymbol.value = null
+  disposeChart()
 }
 
 function onContractChange(symbol: string) {
   const channel = tradeGateway.value?.channel || GatewayChannel.CTP
+  loading.value = true
   ProductAPI.contract(channel, symbol).then(res => {
-    console.log(res)
-    contract.value = res
+    loadChart(res)
+  }).finally(() => {
+    loading.value = false
   })
+}
+
+function disposeChart() {
+  if (chart.value) {
+    dispose(chart.value)
+    chart.value = null
+  }
+}
+
+function loadChart(contract: Contract) {
+  disposeChart()
+  chart.value = init('kLineChart')
+  chart.value?.setLocale('zh-CN')
+  chart.value?.setSymbol({ticker: contract.quoteSymbol})
+  chart.value?.setPeriod({span: 1, type: 'minute'})
+  chart.value?.createIndicator('VOL')
+  chart.value?.createIndicator('MA', true, {id: 'candle_pane'})
+  chart.value?.setDataLoader({
+    getBars: ({callback}) => {
+      console.log(contract)
+      TradeApi.kLine(contract.quoteSymbol, contract.gatewayChannel).then(res => {
+        const kline = res.map(bar => {
+          return {
+            timestamp: bar.actionTimestamp,
+            open: bar.openPrice,
+            high: bar.highPrice,
+            low: bar.lowPrice,
+            close: bar.closePrice,
+            volume: bar.volumeDelta,
+            turnover: bar.turnoverDelta
+          }
+        })
+        callback(kline)
+      })
+    }
+  })
+}
+
+function resizeChart() {
+  if (chart.value) {
+    chart.value.resize()
+  }
 }
 
 onMounted(() => {
   loading.value = true
   loadGateway()
-
   nextTick(() => {
-    chart.value = init('kLineChart')
-    if (chart.value) {
-      chart.value.setSymbol({ticker: 'TestSymbol'})
-      chart.value.setPeriod({span: 1, type: 'day'})
-      chart.value.setDataLoader({
-        getBars: ({callback}) => {
-          fetch('https://klinecharts.com/datas/kline.json')
-            .then(res => res.json())
-            .then(dataList => {
-              callback(dataList)
-            })
-        }
-      })
-      loading.value = false
-    } else {
-      console.error('图表库初始化失败...')
-    }
     window.addEventListener('resize', resizeChart)
+    loading.value = false
   })
 })
 
 onUnmounted(() => {
-  if (chart.value) {
-    dispose(chart.value)
-    chart.value = null
-  }
+  disposeChart()
   window.removeEventListener('resize', resizeChart)
 })
 </script>
@@ -97,7 +115,8 @@ onUnmounted(() => {
         </el-select>
       </el-form-item>
       <el-form-item label="绑定合约">
-        <el-select v-model="symbol" placeholder="请选择合约" style="min-width: 200px" @change="onContractChange">
+        <el-select v-model="selectedSymbol" placeholder="请选择合约" style="min-width: 200px"
+                   @change="onContractChange">
           <el-option v-for="n in subscribedContracts" :key="n" :label="n" :value="n" />
         </el-select>
       </el-form-item>
@@ -106,7 +125,9 @@ onUnmounted(() => {
       </el-form-item>
     </el-form>
 
-    <div id="kLineChart" v-loading="loading" class="kline-container" />
+    <div id="kLineChart" v-loading="loading" class="kline-container">
+      <el-empty v-if="!chart" description="未有数据，请先选择合约" />
+    </div>
   </div>
 </template>
 

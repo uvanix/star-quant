@@ -12,7 +12,7 @@
     "@element-plus/icons-vue": "^2.3.2",
     "axios": "^1.13.2",
     "element-plus": "^2.11.3",
-    "klinecharts": "^10.0.0-alpha9",
+    "klinecharts": "^10.0.0-beta1",
     "vue": "^3.5.18",
     "vue-router": "^4.5.1"
   },
